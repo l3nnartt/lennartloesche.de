@@ -4,11 +4,7 @@ const realLifeName = "Lennart";
 const introduceText = "Hey there! My name is " + realLifeName + "!";
 const subText =
   "I'm a still-learning developer from Germany, actively interested in evolving more and more.";
-const impressumLink = "https://lennartloesche.de/impressum.html";
-const privacyLink = "https://lennartloesche.de/datenschutz.html";
 
-const phoneIconStatus =
-  "https://cdn.discordapp.com/attachments/822443641908756580/991361379426652180/Ebene_1.png";
 const activitiesIframeUrl =
   "https://lanyard-visualizer.netlify.app/user/" +
   discordUserId +
@@ -18,267 +14,299 @@ const spotifyMessage = "Listening to Spotify";
 const gameMessage = "Playing a Game";
 const noGameMessage = "About me";
 
+const statusColors = {
+  online: "#43b581",
+  idle: "#faa61a",
+  dnd: "#f04747",
+};
+
+const socialMedia = {
+  github: {
+    username: "name",
+    url: "https://github.com/",
+    color: "#FFF",
+    icon: "github",
+    classes: "mx-2",
+  },
+  spotify: {
+    username: "id",
+    url: "https://open.spotify.com/user/",
+    color: "#1DB954",
+    icon: "spotify",
+    classes: "mx-2",
+  },
+  steam: {
+    username: "id",
+    url: "https://steamcommunity.com/profiles/",
+    color: "#0b6498",
+    icon: "steam",
+    classes: "mx-2",
+  },
+  twitch: {
+    username: "name",
+    url: "https://www.twitch.tv/",
+    color: "#6441a5",
+    icon: "twitch",
+    classes: "mx-2",
+  },
+  twitter: {
+    username: "name",
+    url: "https://twitter.com/",
+    color: "#1DA1F2",
+    icon: "twitter",
+    classes: "mx-2",
+  },
+  youtube: {
+    username: "id",
+    url: "https://www.youtube.com/channel/",
+    color: "#de1f1f",
+    icon: "youtube",
+    classes: "mx-2",
+  },
+  reddit: {
+    username: "name",
+    url: "https://www.reddit.com/user/",
+    color: "#FF5700",
+    icon: "reddit",
+    classes: "mx-2",
+  },
+};
+
+let currentUsername = "";
+let copyResetTimer = null;
+let currentActivityMode = null;
+
+function createPhoneIconSvg() {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("fill", "#181818");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("imagephone");
+
+  const path = document.createElementNS(svgNS, "path");
+  path.setAttribute(
+    "d",
+    "M11 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM5 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"
+  );
+  const dot = document.createElementNS(svgNS, "path");
+  dot.setAttribute("d", "M8 14a1 1 0 1 0 0-2 1 1 0 0 0 0 2");
+
+  svg.appendChild(path);
+  svg.appendChild(dot);
+  return svg;
+}
+
+function setCopyIcon(iconClass) {
+  const icon = document.getElementById("buttoncopystandard");
+  if (!icon) return;
+  icon.className = "text-white bi " + iconClass;
+}
+
+function copyToClipboard() {
+  if (!currentUsername || !navigator.clipboard) {
+    setCopyIcon("bi-clipboard-x-fill");
+    return;
+  }
+
+  navigator.clipboard
+    .writeText(currentUsername)
+    .then(() => {
+      setCopyIcon("bi-clipboard-check-fill");
+    })
+    .catch(() => {
+      setCopyIcon("bi-clipboard-x-fill");
+    })
+    .finally(() => {
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+      copyResetTimer = setTimeout(() => {
+        setCopyIcon("bi-clipboard");
+      }, 2000);
+    });
+}
+
+function initCopyButton() {
+  const buttonCopyLink = document.querySelector("#buttoncopy a");
+  if (!buttonCopyLink) return;
+
+  buttonCopyLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    copyToClipboard();
+  });
+
+  buttonCopyLink.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      copyToClipboard();
+    }
+  });
+}
+
+function renderActivities(data) {
+  const activities = document.getElementById("activities");
+  if (!activities) return;
+
+  const hasActivities = Array.isArray(data.activities) && data.activities.length > 0;
+  const mode = hasActivities
+    ? data.listening_to_spotify
+      ? "spotify"
+      : "game"
+    : "none";
+
+  if (mode === currentActivityMode) return;
+  currentActivityMode = mode;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "text-white-50 one ms-lg-2";
+
+  const heading = document.createElement("p");
+  heading.className = "fw-bold text-uppercase";
+
+  if (mode === "spotify") {
+    heading.classList.add("spacing-spotify");
+    heading.textContent = spotifyMessage;
+    wrapper.appendChild(heading);
+
+    const iframe = document.createElement("iframe");
+    iframe.className = "iframe-spotify";
+    iframe.src = activitiesIframeUrl;
+    iframe.title = "Discord Spotify Activity";
+    activities.replaceChildren(wrapper, iframe);
+  } else if (mode === "game") {
+    heading.classList.add("spacing-game");
+    heading.textContent = gameMessage;
+    wrapper.appendChild(heading);
+
+    const iframe = document.createElement("iframe");
+    iframe.className = "iframe-spotify iframe-game";
+    iframe.src = activitiesIframeUrl;
+    iframe.title = "Discord Game Activity";
+    activities.replaceChildren(wrapper, iframe);
+  } else {
+    heading.classList.add("spacing");
+    heading.textContent = noGameMessage;
+
+    const bio = document.createElement("div");
+    bio.className = "mb-3";
+
+    const introLine = document.createElement("div");
+    introLine.textContent = introduceText;
+
+    const subLine = document.createElement("div");
+    subLine.textContent = subText;
+
+    bio.appendChild(introLine);
+    bio.appendChild(subLine);
+
+    wrapper.appendChild(heading);
+    wrapper.appendChild(bio);
+    activities.replaceChildren(wrapper);
+  }
+}
+
+initCopyButton();
+
 lanyard({
   userId: discordUserId,
   socket: true,
   onPresenceUpdate: (data) => {
-    var status = document.getElementById("pfpstatus");
-    var discordprofilepic = document.getElementById("discordprofilepic");
-    var discordbanner = document.getElementById("discordbanner");
-    var discordtext = document.getElementById("discordtext");
-    var buttoncopystandard = document.getElementById("buttoncopystandard");
-    var buttoncopydiv = document.getElementById("buttoncopy");
-    var copyText = data.discord_user.username;
-    var activities = document.getElementById("activities");
+    if (!data || !data.discord_user) return;
 
-    // show mobile icon if active on mobile device
-    if (data.active_on_discord_mobile) {
-      status.innerHTML =
-        "<img src=" + phoneIconStatus + " class='imagephone'></img>";
+    const status = document.getElementById("pfpstatus");
+    const discordprofilepic = document.getElementById("discordprofilepic");
+    const discordbanner = document.getElementById("discordbanner");
+    const discordtext = document.getElementById("discordtext");
+
+    currentUsername = data.discord_user.username || "";
+
+    if (status) {
+      if (data.active_on_discord_mobile) {
+        status.replaceChildren(createPhoneIconSvg());
+      } else {
+        status.replaceChildren();
+      }
+      status.style.background = statusColors[data.discord_status] || "#747f8d";
     }
 
-    // load discord profile picture of api
-    discordprofilepic.innerHTML =
-      "<img src='https://cdn.discordapp.com/avatars/" +
-      discordUserId +
-      "/" +
-      data.discord_user.avatar +
-      ".webp?size=128' class='w-100 rounded-circle' draggable='false' alt='" +
-      realLifeName +
-      "Profile Picture'/>";
-
-    // load discord banner picture of api
-    discordbanner.innerHTML =
-      "<img src='https://dcdn.dstn.to/banners/" +
-      discordUserId +
-      "?size=1280' draggable='false' alt='Profile Banner' />";
-
-    // load discord username and tag of api
-    discordtext.innerHTML =
-      "<span class='h4 text-white whitney'>" +
-      data.discord_user.username +
-      "</span>";
-
-    // copy button
-    document;
-    buttoncopystandard.addEventListener("click", copyToClickBoard);
-
-    function copyToClickBoard() {
-      navigator.clipboard
-        .writeText(copyText)
-        .then(() => {
-          buttoncopystandard.style.display = "none";
-          buttoncopydiv.innerHTML =
-            "<span class='text-white bi bi-clipboard-check-fill'></span>";
-        })
-        .catch((err) => {
-          buttoncopystandard.style.display = "none";
-          buttoncopydiv.innerHTML =
-            "<span class='text-white bi bi-clipboard-x-fill'></span>";
-        });
-    }
-
-    // show discord rich presence if activity is started; show normal about me message if no activity is started
-    if (data.activities != "" && data.listening_to_spotify) {
-      activities.innerHTML =
-        "<div class='text-white-50 one ms-lg-2'><p class='fw-bold text-uppercase spacing-spotify'>" +
-        spotifyMessage +
-        "</p></div><iframe class='iframe-spotify' src=" +
-        activitiesIframeUrl +
-        "></iframe>";
-    } else if (data.activities != "" && !data.listening_to_spotify) {
-      activities.innerHTML =
-        "<div class='text-white-50 one ms-lg-2'><p class='fw-bold text-uppercase spacing-game'>" +
-        gameMessage +
-        "</p></div><iframe class='iframe-spotify iframe-game' src=" +
-        activitiesIframeUrl +
-        "></iframe>";
-    } else {
-      activities.innerHTML =
-        "<div class='text-white-50 one ms-lg-2'><p class='fw-bold text-uppercase spacing'>" +
-        noGameMessage +
-        "</p><p><div>" +
-        introduceText +
-        "</div><div>" +
-        subText +
-        "</div></p><span class='h6 user-select-none'><a href='" +
-        impressumLink +
-        "'>Impressum</a> - <a href='" +
-        privacyLink +
-        "'>Datenschutz</a></span></div>";
-    }
-
-    // discord status (online, idle, dnd, offline)
-    switch (data.discord_status) {
-      case "online":
-        return (status.style.background = "#43b581");
-      case "idle":
-        return (status.style.background = "#faa61a");
-      case "dnd":
-        return (status.style.background = "#f04747");
-      default:
-        return (status.style.background = "#747f8d");
-    }
-  },
-});
-
-fetch("https://dcdn.dstn.to/profile/" + discordUserId)
-  .then((response) => response.json())
-  .then((data) => {
-    var accountsdiv = document.getElementById("accountsdiv");
-    var accountLink = "";
-    var value = "";
-
-    // social media url and color
-    var socialMedia = [
-      {
-        github: {
-          name: "github",
-          username: "name",
-          url: "https://github.com/",
-          color: "#FFF",
-          icon: "github",
-          classes: "mx-2",
-        },
-        spotify: {
-          name: "spotify",
-          username: "id",
-          url: "https://open.spotify.com/user/",
-          color: "#1DB954",
-          icon: "spotify",
-          classes: "mx-2",
-        },
-        steam: {
-          name: "steam",
-          username: "id",
-          url: "https://steamcommunity.com/profiles/",
-          color: "#0b6498",
-          icon: "steam",
-          classes: "mx-2",
-        },
-        twitch: {
-          name: "twitch",
-          username: "name",
-          url: "https://www.twitch.tv/",
-          color: "#6441a5",
-          icon: "twitch",
-          classes: "mx-2",
-        },
-        twitter: {
-          name: "twitter",
-          username: "name",
-          url: "https://twitter.com/",
-          color: "#1DA1F2",
-          icon: "twitter",
-          classes: "mx-2",
-        },
-        youtube: {
-          name: "youtube",
-          username: "id",
-          url: "https://www.youtube.com/channel/",
-          color: "#de1f1f",
-          icon: "youtube",
-          classes: "mx-2",
-        },
-        reddit: {
-          name: "reddit",
-          username: "name",
-          url: "https://www.reddit.com/user/",
-          color: "#FF5700",
-          icon: "reddit",
-          classes: "mx-2",
-        },
-        battlenet: {
-          name: "battlenet",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        xbox: {
-          name: "xbox",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        epicgames: {
-          name: "epicgames",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        riotgames: {
-          name: "riotgames",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        leagueoflegends: {
-          name: "leagueoflegends",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        playstation: {
-          name: "playstation",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        samsunggalaxy: {
-          name: "samsunggalaxy",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-        skype: {
-          name: "skype",
-          username: null,
-          url: null,
-          color: null,
-          icon: null,
-          classes: null,
-        },
-      },
-    ];
-
-    // insert discord linked social media accounts
-    for (let accounts of data.connected_accounts) {
-      if (accounts.type === socialMedia[0][accounts.type].name) {
-        switch (socialMedia[0][accounts.type].username) {
-          case "id":
-            accountLink = socialMedia[0][accounts.type].url + accounts.id;
-            break;
-          case "name":
-            accountLink = socialMedia[0][accounts.type].url + accounts.name;
-            break;
-        }
-
-        value +=
-          "<a href=" +
-          accountLink +
-          " target='_blank' class='" +
-          socialMedia[0][accounts.type].classes +
-          "' style='color: " +
-          socialMedia[0][accounts.type].color +
-          " !important'><i class='bi bi-" +
-          socialMedia[0][accounts.type].icon +
-          "'></i></a>";
+    if (discordprofilepic && data.discord_user.avatar) {
+      if (discordprofilepic.dataset.avatar !== data.discord_user.avatar) {
+        discordprofilepic.dataset.avatar = data.discord_user.avatar;
+        const avatarImg = document.createElement("img");
+        avatarImg.src =
+          "https://cdn.discordapp.com/avatars/" +
+          encodeURIComponent(discordUserId) +
+          "/" +
+          encodeURIComponent(data.discord_user.avatar) +
+          ".webp?size=128";
+        avatarImg.className = "w-100 rounded-circle";
+        avatarImg.draggable = false;
+        avatarImg.alt = realLifeName + " Profile Picture";
+        discordprofilepic.replaceChildren(avatarImg);
       }
     }
 
-    accountsdiv.innerHTML = value;
+      if (discordbanner && !discordbanner.hasChildNodes()) {
+        const bannerImg = document.createElement("img");
+        bannerImg.src =
+          "https://dcdn.dstn.to/banners/" +
+          encodeURIComponent(discordUserId) +
+          "?size=1280";
+        bannerImg.draggable = false;
+        bannerImg.alt = "Profile Banner";
+        discordbanner.replaceChildren(bannerImg);
+      }
+
+        if (discordtext) {
+          const usernameSpan = document.createElement("span");
+          usernameSpan.className = "h4 text-white whitney";
+          usernameSpan.textContent = currentUsername;
+          discordtext.replaceChildren(usernameSpan);
+        }
+
+        renderActivities(data);
+      },
+    });
+
+fetch("https://dcdn.dstn.to/profile/" + encodeURIComponent(discordUserId))
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error("Profile fetch failed: " + response.status);
+    }
+    return response.json();
+  })
+  .then((data) => {
+    const accountsdiv = document.getElementById("accountsdiv");
+    if (!accountsdiv || !Array.isArray(data.connected_accounts)) return;
+
+    const fragment = document.createDocumentFragment();
+
+        for (const account of data.connected_accounts) {
+          const config = socialMedia[account.type];
+          if (!config || !config.url || !config.icon) continue;
+
+        const handle = config.username === "id" ? account.id : account.name;
+        if (!handle) continue;
+
+        const link = document.createElement("a");
+        link.href = config.url + encodeURIComponent(handle);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = config.classes;
+        link.style.setProperty("color", config.color, "important");
+        link.setAttribute("aria-label", account.type);
+
+        const icon = document.createElement("i");
+        icon.className = "bi bi-" + config.icon;
+        icon.setAttribute("aria-hidden", "true");
+
+        link.appendChild(icon);
+        fragment.appendChild(link);
+      }
+
+      accountsdiv.replaceChildren(fragment);
+    })
+  .catch(() => {
+    // Keep page functional if profile connection API is unreachable
   });

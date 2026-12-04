@@ -940,7 +940,7 @@
 /* Banner */
 
 	#banner {
-		background: #CCE8F4 url('../../images/pic01.jpg');
+		background: #CCE8F4;
 		background-position: center center;
 		background-size: auto 100%;
 		background-repeat: no-repeat;
@@ -1042,7 +1042,6 @@
 			top: 0;
 			left: 0;
 			width: 100%;
-			background: url('images/bg01.png');
 			background-size: 100% 100%;
 			z-index: 0;
 			opacity: 0.1;
@@ -1068,7 +1067,6 @@
 			top: 0;
 			left: 0;
 			width: 100%;
-			background: url('images/bg01.png');
 			background-size: 100% 100%;
 			z-index: 0;
 			opacity: 0.5;

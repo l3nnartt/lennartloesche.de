@@ -1,13 +1,13 @@
 @font-face {
   font-family: "WhitneyBook";
-  src: url("whitney-book.woff") format("opentype");
+  src: url("whitney-book.woff") format("woff");
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
   font-family: "one";
-  src: url("1.woff") format("opentype");
+  src: url("1.woff") format("woff");
   font-style: normal;
   font-display: swap;
 }

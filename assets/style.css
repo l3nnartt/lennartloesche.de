@@ -58,9 +58,8 @@ body {
   text-align: center;
 }
 
-#container {
-  display: flex; /* establish flex container */
-  justify-content: space-between; /* switched from default (flex-start, see below) */
+#buttoncopy a {
+  cursor: pointer;
 }
 
 .d-contents {
